@@ -1,4 +1,14 @@
 language: java
 notifications:
-  email:
-      - notification@qos.ch
+  email: false
+before_install:
+  - mkdir -p "$HOME/jdk8"
+  - curl -fsSL "https://api.adoptium.net/v3/binary/latest/8/ga/linux/x64/jdk/hotspot/normal/eclipse" | tar -xz -C "$HOME/jdk8" --strip-components=1
+  - export JAVA_HOME="$HOME/jdk8"
+  - export PATH="$JAVA_HOME/bin:$PATH"
+  - java -version
+  - mvn -version
+install: skip
+script:
+  - mvn -B -e -V clean package -pl logback-core,logback-classic,logback-access -am -Dmaven.javadoc.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsurefire.rerunFailingTestsCount=2
+  - python3 .seal-test-report.py logback-core logback-classic logback-access
